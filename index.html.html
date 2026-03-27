@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D 會員卡 SVG 動畫</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #111827; /* 深色背景凸顯卡片 */
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* 3D 容器 */
+        .card-container {
+            perspective: 1200px; /* 定義 3D 空間深度 */
+            width: 380px;
+            height: 240px;
+            cursor: pointer;
+        }
+
+        /* 卡片本體 */
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* 帶有微微回彈的翻轉動畫 */
+            transform-style: preserve-3d; /* 保留子元素的 3D 位置 */
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            border-radius: 16px;
+        }
+
+        /* 滑鼠懸停時觸發卡片翻轉 */
+        .card-container:hover .card {
+            transform: rotateY(180deg);
+        }
+
+        /* 卡片的正反面共用設定 */
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden; /* 隱藏背對著螢幕的元素 */
+            -webkit-backface-visibility: hidden; /* Safari 支援 */
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        /* 卡片正面設定 */
+        .card-front {
+            background-color: #1f2937;
+        }
+
+        /* 卡片背面設定 */
+        .card-back {
+            background-color: #1f2937;
+            transform: rotateY(180deg); /* 初始狀態就翻轉 180 度 */
+        }
+
+        /* SVG 動畫：紅色線條框框 */
+        .red-box {
+            fill: none;
+            stroke: #ef4444; /* Tailwind red-500 */
+            stroke-width: 3;
+            /* 框的周長：2 * (寬度 160 + 高度 46) = 412 */
+            stroke-dasharray: 412;
+            stroke-dashoffset: 412; /* 初始偏移量與周長相同，隱藏線條 */
+            /* 設定動畫時間與延遲，讓它在卡片翻轉到一半後開始畫 */
+            transition: stroke-dashoffset 0.6s ease-in-out;
+        }
+
+        /* 滑鼠懸停時觸發紅色框框繪製 */
+        .card-container:hover .red-box {
+            stroke-dashoffset: 0; /* 將偏移量歸零，畫出完整線條 */
+            transition-delay: 0.4s; /* 等待卡片翻轉到背面時再開始畫 */
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center">
+
+    <div class="mb-10 text-center">
+        <h1 class="text-3xl font-bold text-white tracking-wider mb-2">專屬 3D 會員卡</h1>
+        <p class="text-gray-400">請將滑鼠移至卡片上方以查看卡片背面與編號</p>
+    </div>
+
+    <!-- 3D 卡片容器 -->
+    <div class="card-container">
+        <div class="card">
+            
+            <!-- 卡片正面 (SVG) -->
+            <div class="card-face card-front">
+                <svg viewBox="0 0 380 240" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <!-- 卡片背景漸層 -->
+                        <linearGradient id="frontGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#374151" />
+                            <stop offset="50%" stop-color="#111827" />
+                            <stop offset="100%" stop-color="#000000" />
+                        </linearGradient>
+                        <!-- 晶片漸層 -->
+                        <linearGradient id="chipGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#fbbf24" />
+                            <stop offset="100%" stop-color="#d97706" />
+                        </linearGradient>
+                    </defs>
+                    
+                    <!-- 背景 -->
+                    <rect width="380" height="240" fill="url(#frontGrad)" />
+                    
+                    <!-- 裝飾線條 -->
+                    <path d="M-50,150 Q100,200 250,50 T450,150" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="40"/>
+                    <path d="M-50,200 Q150,250 300,100 T500,200" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="20"/>
+                    
+                    <!-- 晶片 -->
+                    <g transform="translate(40, 90)">
+                        <rect width="50" height="40" rx="6" fill="url(#chipGrad)" />
+                        <path d="M15,0 V40 M35,0 V40 M0,15 H50 M0,25 H50" stroke="#b45309" stroke-width="1.5" fill="none" opacity="0.6"/>
+                        <rect x="15" y="15" width="20" height="10" fill="none" stroke="#b45309" stroke-width="1.5" opacity="0.6"/>
+                    </g>
+
+                    <!-- 感應符號 -->
+                    <g transform="translate(110, 100)" stroke="#9ca3af" stroke-width="2.5" fill="none" stroke-linecap="round">
+                        <path d="M0,20 A15,15 0 0,1 10,5" />
+                        <path d="M5,25 A20,20 0 0,1 18,0" opacity="0.7" />
+                        <path d="M10,30 A25,25 0 0,1 26,-5" opacity="0.4" />
+                    </g>
+
+                    <!-- 卡片標題 -->
+                    <text x="340" y="50" fill="#e5e7eb" font-size="20" font-weight="bold" font-family="sans-serif" text-anchor="end" letter-spacing="2">GLOBAL PASS</text>
+                    <text x="340" y="70" fill="#9ca3af" font-size="10" font-family="sans-serif" text-anchor="end" letter-spacing="4">VIP MEMBER</text>
+
+                    <!-- 持卡人姓名 -->
+                    <text x="40" y="200" fill="#d1d5db" font-size="18" font-family="sans-serif" letter-spacing="3" text-transform="uppercase">MEMBER NAME</text>
+                </svg>
+            </div>
+
+            <!-- 卡片背面 (SVG) -->
+            <div class="card-face card-back">
+                <svg viewBox="0 0 380 240" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <!-- 卡片背部漸層 -->
+                        <linearGradient id="backGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#1f2937" />
+                            <stop offset="100%" stop-color="#111827" />
+                        </linearGradient>
+                    </defs>
+
+                    <!-- 背景 -->
+                    <rect width="380" height="240" fill="url(#backGrad)" />
+
+                    <!-- 磁條 -->
+                    <rect x="0" y="30" width="380" height="45" fill="#000000" />
+
+                    <!-- 簽名條 -->
+                    <rect x="20" y="90" width="220" height="35" fill="#f3f4f6" />
+                    <path d="M30,105 Q60,95 90,110 T150,100 T210,115" fill="none" stroke="#9ca3af" stroke-width="1.5" opacity="0.5"/>
+                    <text x="250" y="112" fill="#fff" font-size="14" font-style="italic" font-family="serif">CVV 123</text>
+
+                    <!-- 會員編號區域 -->
+                    <text x="190" y="155" fill="#9ca3af" font-size="12" font-family="sans-serif" text-anchor="middle" letter-spacing="2">會員編號 MEMBER ID</text>
+                    
+                    <!-- 六位數會員編號 -->
+                    <text x="190" y="195" fill="#ffffff" font-size="32" font-weight="bold" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" text-anchor="middle" letter-spacing="6">888888</text>
+
+                    <!-- 紅色線條動畫框 (動態繪製) -->
+                    <!-- 框框中心對齊文字：文字大約在 Y=183(中心點)，設定 X=110, Y=163, 寬度=160, 高度=44 -->
+                    <rect class="red-box" x="110" y="162" width="160" height="44" rx="6" />
+
+                    <!-- 底部免責文字 -->
+                    <text x="190" y="225" fill="#4b5563" font-size="8" font-family="sans-serif" text-anchor="middle">This card is property of Global Pass. If found, please return to the nearest branch.</text>
+                </svg>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>
